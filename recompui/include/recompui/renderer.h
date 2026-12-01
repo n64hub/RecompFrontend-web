@@ -63,6 +63,16 @@ namespace recompui {
         // copied is a readback of its own, and the colour ones cost a page with a large canvas the most.
         void set_render_to_ram_late_depth_only(bool depth_only);
 
+        // Which mip-map level a texture is drawn with (the Graphics tab's Texture LOD). Sharp picks the level by the
+        // resolution drawn at (RT64's textureLOD.scale), so at 1080p each level comes in about 4.5 times as far out as on
+        // a console; Original picks it as the console does at 240p, so the far ground blurs into a game's distance fog as
+        // it was made to. A render context takes a change before its next display list.
+        enum class TextureLOD {
+            Sharp,
+            Original,
+        };
+        void set_texture_lod(TextureLOD lod);
+
         RT64::UserConfiguration::Antialiasing RT64MaxMSAA();
         bool RT64SamplePositionsSupported();
         bool RT64HighPrecisionFBEnabled();

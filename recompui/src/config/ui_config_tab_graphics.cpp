@@ -95,6 +95,11 @@ namespace recompui {
             {ultramodern::renderer::HUDRatioMode::Full, "Expand"},
         };
 
+        static EnumOptionVector texture_lod_options = {
+            {recompui::renderer::TextureLOD::Sharp, "Sharp"},
+            {recompui::renderer::TextureLOD::Original, "Original"},
+        };
+
         static const std::string get_downsampling_details(ultramodern::renderer::Resolution res_option, DownsamplingOption ds_option) {
             switch (res_option) {
                 default:
@@ -178,6 +183,9 @@ namespace recompui {
             new_config.ds_option = get_graphics_enum_value<int>(graphics::options::ds_option);
 
             ultramodern::renderer::set_graphics_config(new_config);
+
+            // Not part of ultramodern's GraphicsConfig: RT64's own, given to the render context directly.
+            recompui::renderer::set_texture_lod(get_graphics_enum_value<recompui::renderer::TextureLOD>(graphics::options::tl_option));
         }
 
         void graphics::update_msaa_supported(bool supported) {
@@ -331,6 +339,14 @@ namespace recompui {
                 "<recomp-color primary>Note: This option won't be available if your GPU does not support programmable MSAA sample positions, as it is currently required to avoid rendering glitches.</recomp-color>",
                 antialiasing_options,
                 ultramodern::renderer::Antialiasing::MSAA2X
+            );
+
+            config.add_enum_option(
+                graphics::options::tl_option,
+                "Texture LOD",
+                "Sets how far away textures switch to their smaller, softer mip-map levels. <recomp-color primary>Sharp</recomp-color> switches them by the output resolution, so distant textures stay sharp at high resolutions. <recomp-color primary>Original</recomp-color> switches them where the N64 did at 240p, so distant ground softens into the game's fog as it was made to.",
+                texture_lod_options,
+                recompui::renderer::TextureLOD::Sharp
             );
 
             config.add_enum_option(

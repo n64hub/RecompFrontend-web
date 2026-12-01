@@ -1,3 +1,4 @@
+#include <atomic>
 #include <memory>
 #include <cstring>
 #include <variant>
@@ -23,6 +24,8 @@ static bool high_precision_fb_enabled = false;
 static bool render_to_ram = true;
 static bool render_to_ram_late = false;
 static bool render_to_ram_late_depth_only = false;
+// Set by the Graphics tab on the UI's thread, read before each display list on the renderer's.
+static std::atomic<bool> texture_lod_scale = true;
 
 static uint8_t DMEM[0x1000];
 static uint8_t IMEM[0x1000];
@@ -305,8 +308,8 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     app->userConfig.developerMode = debug;
     // Force gbi depth branches to prevent LODs from kicking in.
     app->enhancementConfig.f3dex.forceBranch = true;
-    // Scale LODs based on the output resolution.
-    app->enhancementConfig.textureLOD.scale = true;
+    // Pick mip-map levels by the output resolution (Texture LOD's Sharp), or as the console does (its Original).
+    app->enhancementConfig.textureLOD.scale = texture_lod_scale;
     // Set the target presentation mode.
     app->enhancementConfig.presentation.mode = to_rt64(presentation_mode);
     // Pick an API if the user has set an override.
@@ -369,6 +372,10 @@ renderer::RT64Context::~RT64Context() = default;
 
 void renderer::RT64Context::send_dl(const OSTask* task) {
     check_texture_pack_actions();
+    if (app->enhancementConfig.textureLOD.scale != texture_lod_scale) {
+        app->enhancementConfig.textureLOD.scale = texture_lod_scale;
+        app->updateEnhancementConfig();
+    }
     app->state->rsp->reset();
     app->interpreter->loadUCodeGBI(task->t.ucode & 0x3FFFFFF, task->t.ucode_data & 0x3FFFFFF, true);
 #if defined(__EMSCRIPTEN__)
@@ -557,6 +564,10 @@ void renderer::set_render_to_ram_late(bool late) {
 
 void renderer::set_render_to_ram_late_depth_only(bool depth_only) {
     render_to_ram_late_depth_only = depth_only;
+}
+
+void renderer::set_texture_lod(TextureLOD lod) {
+    texture_lod_scale = lod == TextureLOD::Sharp;
 }
 
 bool renderer::RT64SamplePositionsSupported() {
