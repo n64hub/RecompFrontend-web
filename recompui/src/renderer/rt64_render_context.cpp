@@ -1,8 +1,8 @@
-#include <atomic>
 #include <memory>
 #include <cstring>
 #include <variant>
 #include <algorithm>
+#include <atomic>
 
 #include "hle/rt64_application.h"
 #include "rt64_render_hooks.h"
