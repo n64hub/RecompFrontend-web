@@ -2,7 +2,6 @@
 #include <cstring>
 #include <variant>
 #include <algorithm>
-#include <atomic>
 
 #include "hle/rt64_application.h"
 #include "rt64_render_hooks.h"
@@ -15,6 +14,7 @@
 #include "recompui/recompui.h"
 #include "recompui/config.h"
 #include "concurrentqueue.h"
+#include <atomic>
 
 using namespace recompui;
 
