@@ -26,6 +26,7 @@ static bool render_to_ram_late = false;
 static bool render_to_ram_late_depth_only = false;
 // Set by the Graphics tab on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> texture_lod_scale = true;
+static std::atomic<bool> texture_filter_point = false;
 
 static uint8_t DMEM[0x1000];
 static uint8_t IMEM[0x1000];
@@ -310,6 +311,8 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     app->enhancementConfig.f3dex.forceBranch = true;
     // Pick mip-map levels by the output resolution (Texture LOD's Sharp), or as the console does (its Original).
     app->enhancementConfig.textureLOD.scale = texture_lod_scale;
+    // Sample every texture at its nearest texel (Texture Filtering's Nearest), or with the filter each draw set.
+    app->enhancementConfig.textureFilter.forcePoint = texture_filter_point;
     // Set the target presentation mode.
     app->enhancementConfig.presentation.mode = to_rt64(presentation_mode);
     // Pick an API if the user has set an override.
@@ -372,8 +375,10 @@ renderer::RT64Context::~RT64Context() = default;
 
 void renderer::RT64Context::send_dl(const OSTask* task) {
     check_texture_pack_actions();
-    if (app->enhancementConfig.textureLOD.scale != texture_lod_scale) {
+    if ((app->enhancementConfig.textureLOD.scale != texture_lod_scale) ||
+        (app->enhancementConfig.textureFilter.forcePoint != texture_filter_point)) {
         app->enhancementConfig.textureLOD.scale = texture_lod_scale;
+        app->enhancementConfig.textureFilter.forcePoint = texture_filter_point;
         app->updateEnhancementConfig();
     }
     app->state->rsp->reset();
@@ -568,6 +573,10 @@ void renderer::set_render_to_ram_late_depth_only(bool depth_only) {
 
 void renderer::set_texture_lod(TextureLOD lod) {
     texture_lod_scale = lod == TextureLOD::Sharp;
+}
+
+void renderer::set_texture_filter(TextureFilter filter) {
+    texture_filter_point = filter == TextureFilter::Nearest;
 }
 
 bool renderer::RT64SamplePositionsSupported() {

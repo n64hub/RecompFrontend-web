@@ -73,6 +73,16 @@ namespace recompui {
         };
         void set_texture_lod(TextureLOD lod);
 
+        // How textures are filtered (RT64's textureFilter.forcePoint). Original filters each draw as the game set it, which
+        // in many games mixes point-sampled and bilinear art; Nearest samples every texture at its nearest texel. Not on
+        // the Graphics tab: a game that wants it adds the option itself and calls this, with its own default. Original
+        // until called. A render context takes a change before its next display list.
+        enum class TextureFilter {
+            Original,
+            Nearest,
+        };
+        void set_texture_filter(TextureFilter filter);
+
         RT64::UserConfiguration::Antialiasing RT64MaxMSAA();
         bool RT64SamplePositionsSupported();
         bool RT64HighPrecisionFBEnabled();
