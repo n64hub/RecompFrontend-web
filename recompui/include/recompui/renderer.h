@@ -63,6 +63,12 @@ namespace recompui {
         // copied is a readback of its own, and the colour ones cost a page with a large canvas the most.
         void set_render_to_ram_late_depth_only(bool depth_only);
 
+        // Whether a game frame drawn while the last frames interpolated from the one before still wait to be shown takes
+        // their place (RT64's presentation.newestFrameFirst, off until turned on), so it is presented at the display's
+        // next refresh, not one later. For a game's lower input lag option; desktop builds only (a page keeps its
+        // presents). A render context takes a change before its next display list.
+        void set_newest_frame_first(bool newest_first);
+
         // Which mip-map level a texture is drawn with (the Graphics tab's Texture LOD). Sharp picks the level by the
         // resolution drawn at (RT64's textureLOD.scale), so at 1080p each level comes in about 4.5 times as far out as on
         // a console; Original picks it as the console does at 240p, so the far ground blurs into a game's distance fog as

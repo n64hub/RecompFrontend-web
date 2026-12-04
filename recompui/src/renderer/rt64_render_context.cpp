@@ -24,6 +24,8 @@ static bool high_precision_fb_enabled = false;
 static bool render_to_ram = true;
 static bool render_to_ram_late = false;
 static bool render_to_ram_late_depth_only = false;
+// Set by a game's option on the UI's thread, read before each display list on the renderer's.
+static std::atomic<bool> newest_frame_first = false;
 // Set by the Graphics tab on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> texture_lod_scale = true;
 static std::atomic<bool> texture_filter_point = false;
@@ -315,6 +317,8 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     app->enhancementConfig.textureFilter.forcePoint = texture_filter_point;
     // Set the target presentation mode.
     app->enhancementConfig.presentation.mode = to_rt64(presentation_mode);
+    // Present a newly drawn game frame in place of the last frames interpolated from the one before (a game's option).
+    app->enhancementConfig.presentation.newestFrameFirst = newest_frame_first;
     // Pick an API if the user has set an override.
     switch (cur_config.api_option) {
         case ultramodern::renderer::GraphicsApi::D3D12:
@@ -375,6 +379,10 @@ renderer::RT64Context::~RT64Context() = default;
 
 void renderer::RT64Context::send_dl(const OSTask* task) {
     check_texture_pack_actions();
+    if (app->enhancementConfig.presentation.newestFrameFirst != newest_frame_first) {
+        app->enhancementConfig.presentation.newestFrameFirst = newest_frame_first;
+        app->updateEnhancementConfig();
+    }
     if ((app->enhancementConfig.textureLOD.scale != texture_lod_scale) ||
         (app->enhancementConfig.textureFilter.forcePoint != texture_filter_point)) {
         app->enhancementConfig.textureLOD.scale = texture_lod_scale;
@@ -569,6 +577,10 @@ void renderer::set_render_to_ram_late(bool late) {
 
 void renderer::set_render_to_ram_late_depth_only(bool depth_only) {
     render_to_ram_late_depth_only = depth_only;
+}
+
+void renderer::set_newest_frame_first(bool newest_first) {
+    newest_frame_first = newest_first;
 }
 
 void renderer::set_texture_lod(TextureLOD lod) {
