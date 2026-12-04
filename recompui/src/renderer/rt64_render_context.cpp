@@ -575,8 +575,11 @@ void renderer::set_texture_lod(TextureLOD lod) {
     texture_lod_scale = lod == TextureLOD::Sharp;
 }
 
-void renderer::set_texture_filter(TextureFilter filter) {
-    texture_filter_point = filter == TextureFilter::Nearest;
+// Not in renderer.h: only the Graphics tab's Texture Filtering sets it (ui_config_tab_graphics.cpp declares it).
+namespace recompui::renderer {
+    void set_texture_filter(TextureFilter filter) {
+        texture_filter_point = filter == TextureFilter::Nearest;
+    }
 }
 
 bool renderer::RT64SamplePositionsSupported() {

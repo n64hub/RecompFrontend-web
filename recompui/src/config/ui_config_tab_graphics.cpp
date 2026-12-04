@@ -5,6 +5,12 @@
 
 static bool created_graphics_config = false;
 
+namespace recompui::renderer {
+    // rt64_render_context.cpp's, set only by Texture Filtering below (renderer.h). A render context takes a change
+    // before its next display list.
+    void set_texture_filter(TextureFilter filter);
+}
+
 namespace recompui {
     namespace config {
         recomp::config::Config &get_graphics_config() {
@@ -100,6 +106,11 @@ namespace recompui {
             {recompui::renderer::TextureLOD::Original, "Original"},
         };
 
+        static EnumOptionVector texture_filter_options = {
+            {recompui::renderer::TextureFilter::Original, "Original"},
+            {recompui::renderer::TextureFilter::Nearest, "Nearest"},
+        };
+
         static const std::string get_downsampling_details(ultramodern::renderer::Resolution res_option, DownsamplingOption ds_option) {
             switch (res_option) {
                 default:
@@ -186,6 +197,7 @@ namespace recompui {
 
             // Not part of ultramodern's GraphicsConfig: RT64's own, given to the render context directly.
             recompui::renderer::set_texture_lod(get_graphics_enum_value<recompui::renderer::TextureLOD>(graphics::options::tl_option));
+            recompui::renderer::set_texture_filter(get_graphics_enum_value<recompui::renderer::TextureFilter>(graphics::options::tf_option));
         }
 
         void graphics::update_msaa_supported(bool supported) {
@@ -347,6 +359,14 @@ namespace recompui {
                 "Sets how far away textures switch to their smaller, softer mip-map levels. <recomp-color primary>Sharp</recomp-color> switches them by the output resolution, so distant textures stay sharp at high resolutions. <recomp-color primary>Original</recomp-color> switches them where the N64 did at 240p, so distant ground softens into the game's fog as it was made to.",
                 texture_lod_options,
                 recompui::renderer::TextureLOD::Sharp
+            );
+
+            config.add_enum_option(
+                graphics::options::tf_option,
+                "Texture Filtering",
+                "Sets how textures are smoothed when drawn. Games mix two kinds: most sprites and backgrounds are sharp, while some, and most 3D models, are smoothed. <recomp-color primary>Original</recomp-color> draws each as the game does, sharp or smoothed. <recomp-color primary>Nearest</recomp-color> draws every texture sharp, its pixels kept square, 3D models' too.",
+                texture_filter_options,
+                recompui::renderer::TextureFilter::Original
             );
 
             config.add_enum_option(

@@ -56,6 +56,7 @@ namespace recompui {
                 inline const std::string hr_option = "hr_option";
                 inline const std::string api_option = "api_option";
                 inline const std::string tl_option = "tl_option";
+                inline const std::string tf_option = "texture_filter";
                 inline const std::string ar_option = "ar_option";
                 inline const std::string msaa_option = "msaa_option";
                 inline const std::string rr_option = "rr_option";
