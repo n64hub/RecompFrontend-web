@@ -8,6 +8,8 @@
 #include "ultramodern/ultramodern.hpp"
 #include "nfd.h"
 #include <filesystem>
+#include <string>
+#include <thread>
 #include "elements/ui_svg.h"
 #include "elements/ui_config_page.h"
 #include "ui_utils.h"
@@ -25,6 +27,8 @@ namespace Constants {
 
 // TODO: Store somewhere else and have base game register/initialize.
 extern std::vector<recomp::GameEntry> supported_games;
+// The game's window, which every game defines.
+extern SDL_Window* window;
 
 static std::string generate_thumbnail_src_for_game(const std::string& game_id) {
     return "?/game/" + game_id + "/thumb";
@@ -407,6 +411,23 @@ namespace recompui {
         }
     }
 
+    // Why a picked file isn't the game's ROM, said in a box owned by the game's window. The file dialog's callback runs on
+    // the UI thread, which holds ui_state_mutex. A box shown there with no parent (message_box) opened behind the window
+    // on Windows, and the window stopped drawing while the UI thread waited on a box nobody could see. Owned, it stays
+    // in front; shown from its own thread, the UI thread lets go of the mutex, which the main thread's event handling
+    // waits on while the box needs that thread to disable the window.
+    static void refuse_rom(const char* msg) {
+#if defined(__APPLE__) || defined(__EMSCRIPTEN__)
+        recompui::message_box(msg);
+#else
+        printf("[ERROR] %s\n", msg);
+        fflush(stdout);
+        std::thread([text = std::string{ msg }]() {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, recompui::programconfig::get_program_name().data(), text.c_str(), window);
+        }).detach();
+#endif
+    }
+
     void GameOptionsMenu::select_rom(std::function<void(bool)> callback) {
         recompui::file::open_file_dialog([this, callback](bool success, const std::filesystem::path& path) {
             if (success) {
@@ -416,23 +437,23 @@ namespace recompui {
                         callback(true);
                         return;
                     case recomp::RomValidationError::FailedToOpen:
-                        recompui::message_box("Failed to open ROM file.");
+                        refuse_rom("Failed to open ROM file.");
                         break;
                     case recomp::RomValidationError::NotARom:
-                        recompui::message_box("This is not a valid ROM file.");
+                        refuse_rom("This is not a valid ROM file.");
                         break;
                     case recomp::RomValidationError::IncorrectRom:
-                        recompui::message_box("This ROM is not the correct game.");
+                        refuse_rom("This ROM is not the correct game.");
                         break;
                     case recomp::RomValidationError::NotYet:
-                        recompui::message_box("This game isn't supported yet.");
+                        refuse_rom("This game isn't supported yet.");
                         break;
                     case recomp::RomValidationError::IncorrectVersion:
-                        recompui::message_box(
+                        refuse_rom(
                                 "This ROM is the correct game, but the wrong version.\nThis project requires the NTSC-U N64 version of the game.");
                         break;
                     case recomp::RomValidationError::OtherError:
-                        recompui::message_box("An unknown error has occurred.");
+                        refuse_rom("An unknown error has occurred.");
                         break;
                 }
             }
