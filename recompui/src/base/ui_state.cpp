@@ -915,7 +915,10 @@ void recompui::set_render_hooks() {
 }
 
 void recompui::message_box(const char* msg) {
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, recompui::programconfig::get_program_name().data(), msg, nullptr);
+    // Owned by the game's window, so the box opens in front of it. Unowned, a box shown from the render thread (a
+    // wrong ROM picked at the launcher, in the file dialog's callback) opened behind the window on Windows, and the
+    // window stopped drawing while the render thread waited on a box nobody could see.
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, recompui::programconfig::get_program_name().data(), msg, window);
     printf("[ERROR] %s\n", msg);
 }
 
