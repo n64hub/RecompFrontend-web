@@ -511,10 +511,10 @@ namespace recompinput {
     }
 
     static void add_input_bindings(json& out, int profile_index, GameInput input) {
-        // Only the bindings the player changed are saved: an input left at its defaults follows the defaults of the build
-        // that reads the file (load_input_device_from_json gives an input the file leaves out its defaults), not those of
-        // the build that first wrote it, as a page's build changes under its player at every update and a desktop build
-        // at every one its player installs.
+#ifdef __EMSCRIPTEN__
+        // A page's build changes under its player at every update, so only the bindings the player changed are saved:
+        // an input left at its defaults follows the defaults of the build that reads the file (load_input_device_from_json
+        // gives an input the file leaves out its defaults), not those of the build that first wrote it.
         const std::vector<InputField>& defaults =
             recompinput::get_default_mapping_for_input(profiles::get_input_profile_device(profile_index), input);
         bool changed = false;
@@ -525,6 +525,7 @@ namespace recompinput {
         if (!changed) {
             return;
         }
+#endif
         const std::string& input_name = recompinput::get_game_input_enum_name(input);
         json& out_array = out[input_name];
         out_array = json::array();
@@ -548,7 +549,10 @@ namespace recompinput {
             profile["name"] = profiles::get_input_profile_name(i);
             profile["device"] = profiles::get_input_profile_device(i);
             profile["custom"] = profiles::is_input_profile_custom(i);
+            profile["mappings"] = json();
+#ifdef __EMSCRIPTEN__
             profile["mappings"] = json::object();
+#endif
             
             for (int j = 0; j < (int)(GameInput::COUNT); j++) {
                 add_input_bindings(profile["mappings"], i, static_cast<GameInput>(j));
