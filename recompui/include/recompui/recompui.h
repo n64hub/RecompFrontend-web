@@ -98,8 +98,6 @@ namespace recompui {
     bool get_cursor_visible();
     void set_cursor_visible(bool visible);
     void update_supported_options();
-    // The size a game's window opens at under its graphics settings, when nothing gave one (util/window_size.cpp).
-    void opening_window_size(int& width, int& height);
 
     bool get_cont_active(void);
     void set_cont_active(bool active);
@@ -119,6 +117,8 @@ namespace recompui {
     void release_image(const std::string &src);
 
     void drop_files(const std::list<std::filesystem::path> &file_list);
+    // The size a game's window opens at under its graphics settings, when nothing gave one (util/window_size.cpp).
+    void opening_window_size(int& width, int& height);
 
     namespace menu_action_mapping {
         struct key_map {
