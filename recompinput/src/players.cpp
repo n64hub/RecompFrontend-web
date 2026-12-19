@@ -79,7 +79,10 @@ bool players::is_single_player_mode() {
     // player 1, with the single-player profiles, and the controls page shows them with its Assign players button
     // (get_max_number_of_players stays the game's). Upstream's port 1 had only the keyboard then, and no controller
     // reached the game until one was assigned: a game played alone needed the assignment first, a pad on its own too.
-    return PlayerState.single_player_mode || PlayerState.players.get_count() == 0;
+    // A game that asks for more players than one (set_player_count_range(2, 2) as a game's 2P mode is chosen)
+    // is no single-player game while nobody is assigned, so has_enough_players_assigned is false and the UI opens
+    // Assign Players for it, as upstream's does: else its second player had no input and its menus waited for them.
+    return PlayerState.single_player_mode || (PlayerState.players.get_count() == 0 && PlayerState.min_players <= 1);
 #else
     return PlayerState.single_player_mode;
 #endif
