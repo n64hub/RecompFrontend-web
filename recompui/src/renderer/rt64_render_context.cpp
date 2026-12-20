@@ -26,6 +26,7 @@ static bool render_to_ram_late = false;
 static bool render_to_ram_late_depth_only = false;
 // Set by a game's option on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> newest_frame_first = false;
+static std::atomic<float> console_grain = 0.0f;
 // Set by the Graphics tab on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> texture_lod_scale = true;
 static std::atomic<bool> texture_filter_point = false;
@@ -319,6 +320,8 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     app->enhancementConfig.presentation.mode = to_rt64(presentation_mode);
     // Present a newly drawn game frame in place of the last frames interpolated from the one before (a game's option).
     app->enhancementConfig.presentation.newestFrameFirst = newest_frame_first;
+    // The console's grain on noise-dithered draws (a game's option).
+    app->enhancementConfig.ditherNoise.consoleStrength = console_grain;
     // Pick an API if the user has set an override.
     switch (cur_config.api_option) {
         case ultramodern::renderer::GraphicsApi::D3D12:
@@ -381,6 +384,10 @@ void renderer::RT64Context::send_dl(const OSTask* task) {
     check_texture_pack_actions();
     if (app->enhancementConfig.presentation.newestFrameFirst != newest_frame_first) {
         app->enhancementConfig.presentation.newestFrameFirst = newest_frame_first;
+        app->updateEnhancementConfig();
+    }
+    if (app->enhancementConfig.ditherNoise.consoleStrength != console_grain) {
+        app->enhancementConfig.ditherNoise.consoleStrength = console_grain;
         app->updateEnhancementConfig();
     }
     if ((app->enhancementConfig.textureLOD.scale != texture_lod_scale) ||
@@ -581,6 +588,10 @@ void renderer::set_render_to_ram_late_depth_only(bool depth_only) {
 
 void renderer::set_newest_frame_first(bool newest_first) {
     newest_frame_first = newest_first;
+}
+
+void renderer::set_console_grain(float strength) {
+    console_grain = strength;
 }
 
 void renderer::set_texture_lod(TextureLOD lod) {

@@ -69,6 +69,12 @@ namespace recompui {
         // presents). A render context takes a change before its next display list.
         void set_newest_frame_first(bool newest_first);
 
+        // How strong the console's grain is on draws that ask for noise dithering (RT64's ditherNoise.consoleStrength):
+        // 0, the default, draws the noise as upstream RT64 does; above it, every such draw, 3D too, gets grain a
+        // console pixel big, that many times RT64's noise range (2 is about the console's). For a game's option. A
+        // render context takes a change before its next display list.
+        void set_console_grain(float strength);
+
         // Which mip-map level a texture is drawn with (the Graphics tab's Texture LOD). Sharp picks the level by the
         // resolution drawn at (RT64's textureLOD.scale), so at 1080p each level comes in about 4.5 times as far out as on
         // a console; Original picks it as the console does at 240p, so the far ground blurs into a game's distance fog as
