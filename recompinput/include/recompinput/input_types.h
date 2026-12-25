@@ -37,10 +37,19 @@ namespace recompinput {
         DEFINE_INPUT(TAB_LEFT_MENU, 0, "Tab Left (Menu)") \
         DEFINE_INPUT(TAB_RIGHT_MENU, 0, "Tab Right (Menu)")
 
+    // RECOMPINPUT_FAST_FORWARD's input, last so that no other input's value moves. No button of the N64's: a game reads
+    // it with profiles::is_input_held.
+#ifdef RECOMPINPUT_FAST_FORWARD
+    #define DEFINE_FAST_FORWARD_INPUT() DEFINE_INPUT(FAST_FORWARD, 0, "Fast-Forward")
+#else
+    #define DEFINE_FAST_FORWARD_INPUT()
+#endif
+
     #define DEFINE_ALL_INPUTS() \
         DEFINE_N64_AXIS_INPUTS() \
         DEFINE_N64_BUTTON_INPUTS() \
-        DEFINE_RECOMP_UI_INPUTS()
+        DEFINE_RECOMP_UI_INPUTS() \
+        DEFINE_FAST_FORWARD_INPUT()
 
     #define DEFINE_INPUT(name, value, readable) name,
     // - Enum containing every recomp input.
