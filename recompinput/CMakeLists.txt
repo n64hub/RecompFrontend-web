@@ -92,8 +92,10 @@ endif()
 # A Fast-Forward input to hold, listed after the N64's on the controls page and saved with them. It starts unbound: a
 # game gives it its defaults (set_default_mapping_for_controller and _keyboard) before the profiles load, reads it with
 # profiles::is_input_held, and runs itself faster while it is held. A file saved before the input existed gives it the
-# defaults. PUBLIC, because it adds to the GameInput enum the headers declare.
+# defaults. PUBLIC, because it adds to the GameInput enum the headers declare, and recompui's too, which includes those
+# headers without linking this library: without it the controls page didn't list the input.
 option(RECOMPINPUT_FAST_FORWARD "A Fast-Forward input the player binds and the game reads (profiles::is_input_held)" OFF)
 if (RECOMPINPUT_FAST_FORWARD)
     target_compile_definitions(recompinput PUBLIC RECOMPINPUT_FAST_FORWARD=1)
+    target_compile_definitions(recompui PUBLIC RECOMPINPUT_FAST_FORWARD=1)
 endif()
