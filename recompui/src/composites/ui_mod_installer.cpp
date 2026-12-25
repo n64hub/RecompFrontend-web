@@ -30,6 +30,23 @@ namespace recompui {
         return stream.bad() ? 0 : count;
     }
 
+    // What to tell the player about a mod made for a game this program doesn't have, or nothing for one it can load. The
+    // runtime leaves such a mod out of the mod list with a line only in the program's output.
+    static std::string wrong_game_message(const recomp::mods::ModManifest &manifest, const std::string &display_name) {
+        for (const std::string &mod_game_id : manifest.mod_game_ids) {
+            bool known = false;
+            for (const recomp::GameEntry &game : supported_games) {
+                known = known || game.mod_game_id == mod_game_id;
+            }
+
+            if (!known) {
+                return display_name + " is made for another game (" + mod_game_id + ") and can't be installed here.";
+            }
+        }
+
+        return {};
+    }
+
     void start_single_mod_installation(const std::filesystem::path &file_path, recomp::mods::ZipModFileHandle &file_handle, std::function<void(std::filesystem::path, size_t, size_t)> progress_callback, ModInstaller::Result &result) {
         // Check for the existence of the manifest file.
         std::filesystem::path mods_directory = recomp::mods::get_mods_directory();
@@ -50,6 +67,12 @@ namespace recompui {
                 installation.display_name = manifest.display_name;
                 installation.mod_version = manifest.version;
                 installation.mod_file = target_path;
+
+                std::string wrong_game = wrong_game_message(manifest, installation.display_name);
+                if (!wrong_game.empty()) {
+                    result.error_messages.emplace_back(std::move(wrong_game));
+                    return;
+                }
             }
         }
         else if (file_path.extension() == ".rtz") {
@@ -111,6 +134,10 @@ namespace recompui {
         std::list<std::filesystem::path> dynamic_lib_files;
         std::list<ModInstaller::Installation>::iterator first_nrm_iterator = result.pending_installations.end();
         bool found_mod = false;
+        // The mods in the package made for another game. One package can hold a mod's builds for several games, so these
+        // are only reported if none of its mods is for this one.
+        std::list<std::string> wrong_game_messages;
+        bool found_mod_for_this_game = false;
         for (mz_uint i = 0; i < num_files; i++) {
             mz_uint filename_length = mz_zip_reader_get_filename(zip_archive, i, filename, sizeof(filename));
             if (filename_length == 0) {
@@ -154,6 +181,7 @@ namespace recompui {
 
                 // Check for the existence of the manifest file.
                 bool exists = false;
+                std::string wrong_game;
                 std::vector<char> manifest_bytes = extracted_file_handle->read_file(ManifestFilename, exists);
                 if (exists) {
                     // Parse the manifest file to check for its validity.
@@ -167,6 +195,7 @@ namespace recompui {
                         installation.display_name = manifest.display_name;
                         installation.mod_version = manifest.version;
                         installation.mod_file = target_path;
+                        wrong_game = wrong_game_message(manifest, installation.display_name);
                     }
                 }
                 else if (target_path.extension() == ".rtz") {
@@ -179,6 +208,13 @@ namespace recompui {
                         installation.mod_version = recomp::Version();
                         installation.mod_file = target_path;
                     }
+                }
+
+                if (!wrong_game.empty()) {
+                    wrong_game_messages.emplace_back(std::move(wrong_game));
+                    extracted_file_handle.reset();
+                    std::filesystem::remove(target_write_path, ec);
+                    continue;
                 }
 
                 bool skip_mod = false;
@@ -215,6 +251,7 @@ namespace recompui {
                 }
 
                 result.pending_installations.emplace_back(installation);
+                found_mod_for_this_game = true;
 
                 // Store the first nrm found for any dynamic libraries that might be found.
                 if ((first_nrm_iterator == result.pending_installations.end()) && (target_path.extension() == ".nrm")) {
@@ -267,6 +304,10 @@ namespace recompui {
                     std::filesystem::remove(new_path, ec);
                 }
             }
+        }
+
+        if (!found_mod_for_this_game) {
+            result.error_messages.splice(result.error_messages.end(), wrong_game_messages);
         }
 
         if (!found_mod) {

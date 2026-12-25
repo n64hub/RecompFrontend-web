@@ -8,6 +8,9 @@
 #include <string>
 #include <list>
 
+// The games this program has, which are those the runtime takes mods for. Defined by the recomp.
+extern std::vector<recomp::GameEntry> supported_games;
+
 namespace recompui {
     struct ModInstaller {
         struct Installation {
