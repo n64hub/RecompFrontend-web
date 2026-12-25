@@ -44,6 +44,9 @@ namespace recompinput {
         InputDevice get_input_profile_device(int profile_index);
         bool is_input_profile_custom(int profile_index);
         int get_input_profile_count();
+        // Whether any player holds the input, each on the profiles get_n64_input reads for them, and like it never while
+        // the game's input is off (a menu is open). For an input that is no button of the N64's (GameInput::FAST_FORWARD).
+        bool is_input_held(GameInput input);
         const std::vector<int> get_indices_for_custom_profiles(InputDevice device);
         void set_input_profile_for_player(int player_index, int profile_index, InputDevice device);
         int get_input_profile_for_player(int player_index, InputDevice device);
@@ -65,9 +68,6 @@ namespace recompinput {
         int get_or_create_mp_keyboard_profile_index(int player_index);
         std::string get_string_from_controller_guid(ControllerGUID guid);
         bool get_n64_input(int player_index, uint16_t* buttons_out, float* x_out, float* y_out);
-        // Whether any player holds the input, each on the profiles get_n64_input reads for them, and like it never while
-        // the game's input is off (a menu is open). For an input that is no button of the N64's (GameInput::FAST_FORWARD).
-        bool is_input_held(GameInput input);
 
         bool load_controls_config(const std::filesystem::path& path);
         bool save_controls_config(const std::filesystem::path& path);

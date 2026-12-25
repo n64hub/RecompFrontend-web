@@ -445,6 +445,31 @@ namespace recompinput {
     }
 #endif
 
+    bool profiles::is_input_held(GameInput input) {
+        if (recompinput::game_input_disabled()) {
+            return false;
+        }
+        auto held = [&](int player_index, int profile_index) {
+            if (profile_index < 0) {
+                return false;
+            }
+#ifdef RECOMPINPUT_SINGLE_PLAYER_UNTIL_ASSIGNED
+            if (!player_reads_profile(player_index, profile_index)) {
+                return false;
+            }
+#endif
+            return recompinput::get_input_digital(player_index, input_profiles[profile_index].mappings[(size_t)input]);
+        };
+        const bool single_player = players::is_single_player_mode();
+        for (int player_index = 0; player_index < (int)players::get_max_number_of_players(); player_index++) {
+            if (held(player_index, single_player ? get_sp_controller_profile_index() : players_input_profile_indices[player_index].first)
+                || held(player_index, single_player ? get_sp_keyboard_profile_index() : players_input_profile_indices[player_index].second)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     bool profiles::controller_player_has_keyboard(int player_index) {
 #ifdef RECOMPINPUT_SINGLE_PLAYER_UNTIL_ASSIGNED
         if (players::is_single_player_mode() || players::get_player_input_device(player_index) != InputDevice::Controller) {
@@ -508,31 +533,6 @@ namespace recompinput {
         *y_out = std::clamp(cur_y, -1.0f, 1.0f);
 
         return true;
-    }
-
-    bool profiles::is_input_held(GameInput input) {
-        if (recompinput::game_input_disabled()) {
-            return false;
-        }
-        auto held = [&](int player_index, int profile_index) {
-            if (profile_index < 0) {
-                return false;
-            }
-#ifdef RECOMPINPUT_SINGLE_PLAYER_UNTIL_ASSIGNED
-            if (!player_reads_profile(player_index, profile_index)) {
-                return false;
-            }
-#endif
-            return recompinput::get_input_digital(player_index, input_profiles[profile_index].mappings[(size_t)input]);
-        };
-        const bool single_player = players::is_single_player_mode();
-        for (int player_index = 0; player_index < (int)players::get_max_number_of_players(); player_index++) {
-            if (held(player_index, single_player ? get_sp_controller_profile_index() : players_input_profile_indices[player_index].first)
-                || held(player_index, single_player ? get_sp_keyboard_profile_index() : players_input_profile_indices[player_index].second)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     static void add_input_bindings(json& out, int profile_index, GameInput input) {

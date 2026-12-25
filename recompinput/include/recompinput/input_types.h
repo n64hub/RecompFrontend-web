@@ -6,6 +6,14 @@
 #include "json/json.hpp"
 #include "SDL.h"
 
+// RECOMPINPUT_FAST_FORWARD's input, after all the others so that no other's value moves. No button of the N64's: a game
+// reads it with profiles::is_input_held. Not in DEFINE_ALL_INPUTS, whose lines games' own patches add their inputs to.
+#ifdef RECOMPINPUT_FAST_FORWARD
+#define DEFINE_FAST_FORWARD_INPUT() DEFINE_INPUT(FAST_FORWARD, 0, "Fast-Forward")
+#else
+#define DEFINE_FAST_FORWARD_INPUT()
+#endif
+
 namespace recompinput {
     #define DEFINE_N64_BUTTON_INPUTS() \
         DEFINE_INPUT(A, 0x8000, "A") \
@@ -37,19 +45,10 @@ namespace recompinput {
         DEFINE_INPUT(TAB_LEFT_MENU, 0, "Tab Left (Menu)") \
         DEFINE_INPUT(TAB_RIGHT_MENU, 0, "Tab Right (Menu)")
 
-    // RECOMPINPUT_FAST_FORWARD's input, last so that no other input's value moves. No button of the N64's: a game reads
-    // it with profiles::is_input_held.
-#ifdef RECOMPINPUT_FAST_FORWARD
-    #define DEFINE_FAST_FORWARD_INPUT() DEFINE_INPUT(FAST_FORWARD, 0, "Fast-Forward")
-#else
-    #define DEFINE_FAST_FORWARD_INPUT()
-#endif
-
     #define DEFINE_ALL_INPUTS() \
         DEFINE_N64_AXIS_INPUTS() \
         DEFINE_N64_BUTTON_INPUTS() \
-        DEFINE_RECOMP_UI_INPUTS() \
-        DEFINE_FAST_FORWARD_INPUT()
+        DEFINE_RECOMP_UI_INPUTS()
 
     #define DEFINE_INPUT(name, value, readable) name,
     // - Enum containing every recomp input.
@@ -57,6 +56,7 @@ namespace recompinput {
     // - This represents what any controller/keyboard can bind to.
     enum class GameInput {
         DEFINE_ALL_INPUTS()
+        DEFINE_FAST_FORWARD_INPUT()
 
         COUNT,
         N64_BUTTON_START = A,
