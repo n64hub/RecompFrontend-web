@@ -169,7 +169,24 @@ namespace recompui {
     }
 #endif
 
+    // RecompLauncher and Quiver Launcher keep everything a game writes in a folder of its own inside the game's, so it
+    // moves and is backed up with the game. They make the folder and name it in RECOMPLAUNCHER_DATA. On Windows the
+    // name is read wide: getenv has it in the ANSI code page, which can't hold every path.
+    std::filesystem::path file::get_launcher_data_path() {
+#if defined(_WIN32)
+        const wchar_t* data = _wgetenv(L"RECOMPLAUNCHER_DATA");
+#else
+        const char* data = getenv("RECOMPLAUNCHER_DATA");
+#endif
+        return data != nullptr ? std::filesystem::path{data} : std::filesystem::path{};
+    }
+
     std::filesystem::path file::get_app_folder_path() {
+        // A launcher's folder wins over portable.txt: it is where the launcher looks for the settings and saves.
+        if (std::filesystem::path launcher_data = get_launcher_data_path(); !launcher_data.empty()) {
+            return launcher_data;
+        }
+
         // directly check for portable.txt (windows and native linux binary)
         if (std::filesystem::exists("portable.txt")) {
             return std::filesystem::current_path();

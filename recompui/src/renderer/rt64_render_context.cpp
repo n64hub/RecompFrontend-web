@@ -13,6 +13,7 @@
 #include "renderer.h"
 #include "recompui/recompui.h"
 #include "recompui/config.h"
+#include "util/file.h"
 #include "concurrentqueue.h"
 #include <atomic>
 
@@ -299,6 +300,13 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     // Set up the RT64 application configuration fields.
     RT64::ApplicationConfiguration appConfig;
     appConfig.useConfigurationFile = false;
+
+    // RT64 keeps its log and its inspector's layout in a per-user folder of its own, or in the launcher's when one
+    // started the game (file::get_launcher_data_path).
+    if (std::filesystem::path launcher_data = recompui::file::get_launcher_data_path(); !launcher_data.empty()) {
+        appConfig.dataPath = launcher_data;
+        appConfig.detectDataPath = false;
+    }
 
     // Create the RT64 application.
     app = std::make_unique<RT64::Application>(appCore, appConfig);
