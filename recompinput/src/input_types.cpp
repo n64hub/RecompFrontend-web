@@ -10,6 +10,7 @@ namespace recompinput {
 static std::array<std::string, num_game_inputs> game_input_names = {
     DEFINE_ALL_INPUTS()
     DEFINE_FAST_FORWARD_INPUT()
+    DEFINE_REWIND_INPUTS()
 };
 #undef DEFINE_INPUT
 
@@ -34,6 +35,7 @@ static std::array<std::string, num_game_inputs> game_input_descriptions = get_de
 static const std::array<std::string, num_game_inputs> game_input_enum_names = {
     DEFINE_ALL_INPUTS()
     DEFINE_FAST_FORWARD_INPUT()
+    DEFINE_REWIND_INPUTS()
 };
 #undef DEFINE_INPUT
 

@@ -99,3 +99,11 @@ if (RECOMPINPUT_FAST_FORWARD)
     target_compile_definitions(recompinput PUBLIC RECOMPINPUT_FAST_FORWARD=1)
     target_compile_definitions(recompui PUBLIC RECOMPINPUT_FAST_FORWARD=1)
 endif()
+
+# Rewind, Save State and Load State inputs, for a game that can go back to where it was. As RECOMPINPUT_FAST_FORWARD's:
+# after the N64's, unbound until the game gives them defaults, read with profiles::is_input_held, and PUBLIC.
+option(RECOMPINPUT_REWIND "Rewind, Save State and Load State inputs the player binds and the game reads (profiles::is_input_held)" OFF)
+if (RECOMPINPUT_REWIND)
+    target_compile_definitions(recompinput PUBLIC RECOMPINPUT_REWIND=1)
+    target_compile_definitions(recompui PUBLIC RECOMPINPUT_REWIND=1)
+endif()

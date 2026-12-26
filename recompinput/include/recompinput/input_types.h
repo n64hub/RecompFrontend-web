@@ -14,6 +14,16 @@
 #define DEFINE_FAST_FORWARD_INPUT()
 #endif
 
+// RECOMPINPUT_REWIND's inputs, after that one for the same reason, and read the same way.
+#ifdef RECOMPINPUT_REWIND
+#define DEFINE_REWIND_INPUTS() \
+    DEFINE_INPUT(REWIND, 0, "Rewind") \
+    DEFINE_INPUT(SAVE_STATE, 0, "Save State") \
+    DEFINE_INPUT(LOAD_STATE, 0, "Load State")
+#else
+#define DEFINE_REWIND_INPUTS()
+#endif
+
 namespace recompinput {
     #define DEFINE_N64_BUTTON_INPUTS() \
         DEFINE_INPUT(A, 0x8000, "A") \
@@ -57,6 +67,7 @@ namespace recompinput {
     enum class GameInput {
         DEFINE_ALL_INPUTS()
         DEFINE_FAST_FORWARD_INPUT()
+        DEFINE_REWIND_INPUTS()
 
         COUNT,
         N64_BUTTON_START = A,
