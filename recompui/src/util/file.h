@@ -10,10 +10,10 @@
 namespace recompui {
     namespace file {
         std::filesystem::path get_app_folder_path();
-        // The folder a launcher that started the game wants everything written to, empty without one.
-        std::filesystem::path get_launcher_data_path();
         std::filesystem::path get_program_path();
         std::filesystem::path get_asset_path(const char* asset);
+        // The folder a launcher that started the game wants everything written to, empty without one.
+        std::filesystem::path get_launcher_data_path();
         void open_file_dialog(std::function<void(bool success, const std::filesystem::path& path)> callback);
         void open_file_dialog_multiple(std::function<void(bool success, const std::list<std::filesystem::path>& paths)> callback);
         void show_error_message_box(const char *title, const char *message);
