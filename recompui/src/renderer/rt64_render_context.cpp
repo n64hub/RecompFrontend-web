@@ -27,6 +27,8 @@ static bool render_to_ram_late = false;
 static bool render_to_ram_late_depth_only = false;
 // Set by a game's option on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> newest_frame_first = false;
+// Set by a game's fast-forward on the VI's thread, read before each display list on the renderer's.
+static std::atomic<uint32_t> game_speed = 1;
 static std::atomic<float> console_grain = 0.0f;
 // Set by the Graphics tab on the UI's thread, read before each display list on the renderer's.
 static std::atomic<bool> texture_lod_scale = true;
@@ -394,6 +396,8 @@ void renderer::RT64Context::send_dl(const OSTask* task) {
         app->enhancementConfig.presentation.newestFrameFirst = newest_frame_first;
         app->updateEnhancementConfig();
     }
+    // Read where the display list's frame gets its rate, on this thread.
+    app->enhancementConfig.presentation.gameSpeed = game_speed;
     if (app->enhancementConfig.ditherNoise.consoleStrength != console_grain) {
         app->enhancementConfig.ditherNoise.consoleStrength = console_grain;
         app->updateEnhancementConfig();
@@ -596,6 +600,10 @@ void renderer::set_render_to_ram_late_depth_only(bool depth_only) {
 
 void renderer::set_newest_frame_first(bool newest_first) {
     newest_frame_first = newest_first;
+}
+
+void renderer::set_game_speed(uint32_t speed) {
+    game_speed = speed;
 }
 
 void renderer::set_console_grain(float strength) {

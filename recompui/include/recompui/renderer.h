@@ -69,6 +69,12 @@ namespace recompui {
         // presents). A render context takes a change before its next display list.
         void set_newest_frame_first(bool newest_first);
 
+        // How many times as fast as its console the game runs from here on (1 until set): a game's fast-forward, whose
+        // frames RT64 then interpolates and presents at the rate they come (its presentation.gameSpeed), not at the
+        // console's. A render context takes a change before its next display list.
+#define RECOMPUI_GAME_SPEED 1
+        void set_game_speed(uint32_t speed);
+
         // How strong the console's grain is on draws that ask for noise dithering (RT64's ditherNoise.consoleStrength):
         // 0, the default, draws the noise as upstream RT64 does; above it, every such draw, 3D too, gets grain a
         // console pixel big, that many times RT64's noise range (2 is about the console's). For a game's option. A
