@@ -29,6 +29,7 @@ namespace recompui {
             void send_dl(const OSTask *task) override;
             void send_dummy_workload(uint32_t fb_address) override;
             void update_screen() override;
+            void rdram_put_back(const uint32_t (&shown)[2]) override;
 #ifdef __EMSCRIPTEN__
             // RT64 builds what the game's boot draws with before the game starts (RT64::Application::prepareForGame()).
             void prepare_for_game() override;
