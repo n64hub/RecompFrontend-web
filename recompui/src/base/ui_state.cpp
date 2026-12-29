@@ -580,12 +580,36 @@ bool check_menu_button_pressed(int profile_index, recompinput::GameInput input, 
     return false;
 }
 
+// The profile whose menu buttons a controller goes by, the same to open the config menu as to use and close it: the
+// one its player has picked and edits on the controls page, not always the controller's own.
+static int get_menu_profile_index(SDL_JoystickID joystick_id) {
+    if (recompinput::players::is_single_player_mode()) {
+        return recompinput::profiles::get_sp_controller_profile_index();
+    }
+
+    SDL_GameController* controller = recompinput::get_controller_from_joystick_id(joystick_id);
+    if (controller != nullptr) {
+        for (size_t i = 0; i < recompinput::players::get_number_of_assigned_players(); i++) {
+            if (recompinput::players::get_player((int)i).controller == controller) {
+                return recompinput::profiles::get_input_profile_for_player((int)i, recompinput::InputDevice::Controller);
+            }
+        }
+    }
+
+    // A controller no player has goes by its own profile, or by player 1's if it has none.
+    int profile_index = recompinput::profiles::get_controller_profile_index_from_sdl_controller(controller);
+    if (profile_index < 0) {
+        profile_index = recompinput::profiles::get_input_profile_for_player(0, recompinput::InputDevice::Controller);
+    }
+    return profile_index;
+}
+
 int cont_button_to_key(SDL_ControllerButtonEvent& button) {
-    int player1_profile = recompinput::profiles::get_input_profile_for_player(0, recompinput::InputDevice::Controller);
+    int profile_index = get_menu_profile_index(button.which);
 
     for (const auto& mapping_pair : recompui::menu_action_mapping::rml_key_to_action) {
         const auto& mapping = mapping_pair.second;
-        if (check_menu_button_pressed(player1_profile, mapping.input, button.button)) {
+        if (check_menu_button_pressed(profile_index, mapping.input, button.button)) {
             return mapping.sdl;
         }
     }
@@ -822,17 +846,7 @@ void draw_hook(plume::RenderCommandList* command_list, plume::RenderFramebuffer*
                 }
                 break;
             case SDL_EventType::SDL_CONTROLLERBUTTONDOWN: {
-                SDL_ControllerButtonEvent* button_event = &cur_event.cbutton;
-                SDL_JoystickID joystick_id = button_event->which;
-                int profile_index;
-                if (recompinput::players::is_single_player_mode()) {
-                    profile_index = recompinput::profiles::get_sp_controller_profile_index();
-                }
-                else {
-                    auto controller = recompinput::get_controller_from_joystick_id(joystick_id);
-                    profile_index = recompinput::profiles::get_controller_profile_index_from_sdl_controller(controller);
-                }
-
+                int profile_index = get_menu_profile_index(cur_event.cbutton.which);
                 if (check_menu_button_pressed(profile_index, recompinput::GameInput::TOGGLE_MENU, cur_event.cbutton.button)) {
                     open_config = true;
                 }
