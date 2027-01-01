@@ -198,8 +198,9 @@ namespace recompui {
 
             int cur_element_index = get_element_index(this_element, nav_parent->nav_children);
             if (cur_element_index == -1) {
-                // The focused element is in a menu that isn't shown yet (build_navigation leaves those out): opened in
-                // this same frame, by a key that came with this one after a stall. The press is ignored.
+                // The nav tree is out of step with the focused element (a menu rebuilt or torn down while a direction
+                // press was queued, e.g. the launcher as the game boots). Ignore the press: throwing here ran on the
+                // present thread with nothing to catch it, so the game aborted.
                 return nullptr;
             }
 
@@ -310,7 +311,8 @@ namespace recompui {
                     }
                 }
 
-                return dive_nav_from_direction(get_closest_element(original_focused_element, this_element->nav_children));
+                Element *closest = get_closest_element(original_focused_element, this_element->nav_children);
+                return closest != nullptr ? dive_nav_from_direction(closest) : nullptr;
             }
         }
     };
