@@ -198,7 +198,9 @@ namespace recompui {
 
             int cur_element_index = get_element_index(this_element, nav_parent->nav_children);
             if (cur_element_index == -1) {
-                throw std::runtime_error("This should never ever ever happen. Element not found in its parent's nav children.");
+                // The focused element is in a menu that isn't shown yet (build_navigation leaves those out): opened in
+                // this same frame, by a key that came with this one after a stall. The press is ignored.
+                return nullptr;
             }
 
             // Process grid navigation if retained_grid_index is valid and grid navs are different.
